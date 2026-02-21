@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sheriff Elite Dashboard | Final v18.11</title>
+    <title>Sheriff Elite Dashboard | Secured v18.12</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Oswald:wght@500;600&family=Fira+Code:wght@400;500&display=swap');
 
@@ -21,7 +21,6 @@
 
         .container { width: 100%; max-width: 1250px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
 
-        /* HEADER SUMMARY */
         .summary-bar {
             grid-column: 1 / -1; background: linear-gradient(145deg, #1e2235, #161926);
             border-radius: 16px; padding: 20px 30px; display: flex; justify-content: space-around;
@@ -31,7 +30,6 @@
         .stat-item small { font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; display: block; margin-bottom: 8px; letter-spacing: 2px;}
         .stat-item div { font-family: 'Oswald', sans-serif; font-size: 36px; font-weight: 600; }
 
-        /* BUTTONS */
         .btn-main {
             width: 100%; background: var(--success); color: white; border: none; padding: 14px;
             border-radius: 10px; font-weight: 700; cursor: pointer; margin-bottom: 20px;
@@ -39,7 +37,6 @@
         }
         .btn-main:hover { transform: translateY(-2px); filter: brightness(1.1); }
 
-        /* CARD STYLES */
         .card { background: var(--card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); margin-bottom: 20px; }
         .input-group { margin-bottom: 16px; }
         .input-group label { font-size: 10px; color: var(--gold); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 8px; }
@@ -48,19 +45,15 @@
             color: white; padding: 12px 16px; border-radius: 8px; box-sizing: border-box; font-size: 13px;
         }
 
-        /* TABS CONTROL */
         .tab-menu { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
         .tab-btn { 
             background: transparent; color: #64748b; border: none; padding: 12px 20px; 
-            cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 13px; transition: 0.3s;
-            border-bottom: 3px solid transparent; text-transform: uppercase;
+            cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 13px; border-bottom: 3px solid transparent;
         }
         .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
-
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* OUTPUT UI */
         .output-label { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
         .btn-copy { background: var(--blue); color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
         .text-display { 
@@ -71,13 +64,12 @@
 
         .pasal-pill { 
             background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 6px 12px; border-radius: 6px; 
-            font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; margin: 0 5px 5px 0;
+            font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; margin: 0 5px 5px 0; border: 1px solid rgba(16, 185, 129, 0.3);
         }
         .remove-btn { background: none; border: none; color: white; cursor: pointer; font-weight: bold; }
 
-        /* MODAL */
         .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); }
-        .modal-content { background: var(--card); margin: 3% auto; padding: 30px; width: 90%; max-width: 850px; border-radius: 20px; max-height: 85vh; overflow-y: auto; position: relative; border: 1px solid var(--border); }
+        .modal-content { background: var(--card); margin: 3% auto; padding: 30px; width: 90%; max-width: 850px; border-radius: 20px; max-height: 85vh; overflow-y: auto; border: 1px solid var(--border); position: relative; }
         .btn-close-modal { position: absolute; right: 25px; top: 25px; background: var(--danger); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; }
 
         .acc-item { margin-bottom: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
@@ -85,7 +77,7 @@
         .acc-content { display: none; background: rgba(0,0,0,0.1); padding: 5px 0; }
         .acc-item.active .acc-content { display: block; }
 
-        .db-item { display: flex; justify-content: space-between; padding: 12px 25px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; transition: 0.1s; }
+        .db-item { display: flex; justify-content: space-between; padding: 12px 25px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; }
         .db-item:hover { background: rgba(255, 255, 255, 0.03); }
         .db-item.selected { border-left: 6px solid var(--gold); background: rgba(234, 179, 8, 0.15); }
 
@@ -186,15 +178,15 @@
             { id: "1.6", n: "Telanjang / Memakai Topeng Di Area Publik", f: 10000, j: 5 },
             { id: "1.7", n: "Penipuan / Memberikan Informasi Palsu", f: 20000, j: 5 },
             { id: "1.8", n: "Mabuk Di Area Publik / Mabuk Saat Mengemudi", f: 25000, j: 5 },
-            { id: "1.9", n: "Pencemaran Nama Baik / Perbuatan Tidak Menyenangkan", f: 10000, j: 5 },
+            { id: "1.9", n: "Pencemaran Nama Baik", f: 10000, j: 5 },
             { id: "1.10", n: "Mencuri / Merusak Kendaraan", f: 20000, j: 5 },
             { id: "1.11", n: "Perjudian / Taruhan", f: 15000, j: 5 },
             { id: "1.12", n: "Pembobolan / Pencurian Rumah", f: 50000, j: 10 }
         ]},
         { cat: "Pelanggaran Sedang", items: [
-            { id: "2.1", n: "Upaya Korupsi / Melawan Petugas / Menghilangkan Barang Bukti", f: 25000, j: 10 },
+            { id: "2.1", n: "Upaya Korupsi / Melawan Petugas", f: 25000, j: 10 },
             { id: "2.2", n: "Penyalahgunaan Atribut Kepolisian", f: 50000, j: 20 },
-            { id: "2.3", n: "Berada Di Zona Merah / Zona Terlarang", f: 10000, j: 5 },
+            { id: "2.3", n: "Berada Di Zona Merah", f: 10000, j: 5 },
             { id: "2.4", n: "Kepemilikan Barang Ilegal Ringan <50", f: 10000, j: 5 },
             { id: "2.5", n: "Kepemilikan Barang Ilegal Ringan 50 - 168", f: 25000, j: 5 },
             { id: "2.6", n: "Kepemilikan Barang Ilegal Ringan >168", f: 50000, j: 10 },
@@ -204,7 +196,7 @@
             { id: "2.10", n: "Kepemilikan Uang Kotor <500.000", f: 25000, j: 5 },
             { id: "2.11", n: "Kepemilikan Uang Kotor 500.000 - 1.000.000", f: 50000, j: 8 },
             { id: "2.12", n: "Kepemilikan Uang Kotor >1.000.000", f: 100000, j: 10 },
-            { id: "2.13", n: "Penyalahgunaan Barang Ilegal (Pemakai / Pecandu)", f: 25000, j: 15 },
+            { id: "2.13", n: "Pecandu / Pemakai Barang Ilegal", f: 25000, j: 15 },
             { id: "2.14", n: "Tidak Memiliki Lisensi Senjata", f: 25000, j: 5 }
         ]},
         { cat: "Pelanggaran Berat", items: [
@@ -249,21 +241,21 @@
         const accordion = document.getElementById('db-accordion');
         const term = document.getElementById('search').value.toLowerCase();
         accordion.innerHTML = "";
-        database.forEach((category) => {
+        database.forEach((cat) => {
             const item = document.createElement('div');
             item.className = 'acc-item';
             if (term !== "") item.classList.add('active');
             const header = document.createElement('div');
             header.className = 'acc-header';
-            header.innerHTML = `<span>${category.cat.toUpperCase()}</span> <span>▼</span>`;
+            header.innerHTML = `<span>${cat.cat.toUpperCase()}</span> <span>▼</span>`;
             header.onclick = () => item.classList.toggle('active');
             const content = document.createElement('div');
             content.className = 'acc-content';
-            category.items.forEach(p => {
+            cat.items.forEach(p => {
                 if (p.n.toLowerCase().includes(term) || p.id.includes(term)) {
-                    const isSelected = selected.some(s => s.id === p.id);
+                    const isS = selected.some(s => s.id === p.id);
                     const pDiv = document.createElement('div');
-                    pDiv.className = `db-item ${isSelected ? 'selected' : ''}`;
+                    pDiv.className = `db-item ${isS ? 'selected' : ''}`;
                     pDiv.id = `db-item-${p.id}`;
                     pDiv.onclick = (e) => { e.stopPropagation(); toggleP(p.id); };
                     let extra = p.s ? " | SITA" : "";
@@ -287,8 +279,8 @@
     function calc() {
         let maxF = 0, totJ = 0;
         const dpo = document.getElementById('dpo-check').checked;
-        const sus = document.getElementById('sus-name').value.toUpperCase() || "...";
-        const off = document.getElementById('off-name').value.toUpperCase() || "...";
+        const sus = document.getElementById('sus-name').value.toUpperCase() || "WARGA";
+        const off = document.getElementById('off-name').value.toUpperCase() || "PETUGAS";
         const tWil = document.getElementById('t-wilayah').value.toUpperCase() || "ROXWOOD";
         const tJam = document.getElementById('t-jam').value || "15:30";
 
@@ -310,8 +302,8 @@
         document.getElementById('res-count').innerText = selected.length;
 
         document.getElementById('out-alasan').innerText = selected.length > 0 ? `${selected.map(p => p.n.toUpperCase()).join(', ')} (SHERIFF)` : "Menunggu input...";
-        document.getElementById('out-crim').innerText = `NAMA    : ${sus}\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nDENDA   : ${maxF.toLocaleString()}\nTANGGAL : 22/02/2026\nPETUGAS : ${off}`;
-        document.getElementById('out-tilang').innerText = `NAMA    : ${sus}\nWILAYAH : ${tWil}\nJAM     : ${tJam}\nTANGGAL : 22/02/2026\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nPETUGAS : ${off}`;
+        document.getElementById('out-crim').innerText = `NAMA    : ${sus}\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nDENDA   : ${maxF.toLocaleString()}\nTANGGAL : ${new Date().toLocaleDateString('id-ID')}\nPETUGAS : ${off}`;
+        document.getElementById('out-tilang').innerText = `NAMA    : ${sus}\nWILAYAH : ${tWil}\nJAM     : ${tJam}\nTANGGAL : ${new Date().toLocaleDateString('id-ID')}\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nPETUGAS : ${off}`;
         
         const depoBox = document.getElementById('out-depo');
         const reasonLine = `REASON: SITAAN A/N ${sus}`;
