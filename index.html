@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheriff Elite Dashboard | Final v18.11</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Oswald:wght@500;600&family=Fira+Code:wght@400;500&display=swap');
+
+        :root {
+            --bg: #0f111a; --card: #1a1d29; --gold: #eab308;
+            --danger: #f43f5e; --blue: #38bdf8; --text: #f8fafc;
+            --success: #10b981; --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: var(--bg); color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 1250px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+
+        /* HEADER SUMMARY */
+        .summary-bar {
+            grid-column: 1 / -1; background: linear-gradient(145deg, #1e2235, #161926);
+            border-radius: 16px; padding: 20px 30px; display: flex; justify-content: space-around;
+            border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.4); margin-bottom: 20px;
+        }
+        .stat-item { text-align: center; }
+        .stat-item small { font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; display: block; margin-bottom: 8px; letter-spacing: 2px;}
+        .stat-item div { font-family: 'Oswald', sans-serif; font-size: 36px; font-weight: 600; }
+
+        /* BUTTONS */
+        .btn-main {
+            width: 100%; background: var(--success); color: white; border: none; padding: 14px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; margin-bottom: 20px;
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        }
+        .btn-main:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        /* CARD STYLES */
+        .card { background: var(--card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { font-size: 10px; color: var(--gold); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 8px; }
+        input, textarea { 
+            width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); 
+            color: white; padding: 12px 16px; border-radius: 8px; box-sizing: border-box; font-size: 13px;
+        }
+
+        /* TABS CONTROL */
+        .tab-menu { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .tab-btn { 
+            background: transparent; color: #64748b; border: none; padding: 12px 20px; 
+            cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 13px; transition: 0.3s;
+            border-bottom: 3px solid transparent; text-transform: uppercase;
+        }
+        .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* OUTPUT UI */
+        .output-label { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+        .btn-copy { background: var(--blue); color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .text-display { 
+            background: #090a0f; color: #e2e8f0; padding: 16px; border-radius: 10px; 
+            font-family: 'Fira Code', monospace; font-size: 11px; white-space: pre-wrap; 
+            border: 1px solid var(--border); min-height: 50px; line-height: 1.6;
+        }
+
+        .pasal-pill { 
+            background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 6px 12px; border-radius: 6px; 
+            font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; margin: 0 5px 5px 0;
+        }
+        .remove-btn { background: none; border: none; color: white; cursor: pointer; font-weight: bold; }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); }
+        .modal-content { background: var(--card); margin: 3% auto; padding: 30px; width: 90%; max-width: 850px; border-radius: 20px; max-height: 85vh; overflow-y: auto; position: relative; border: 1px solid var(--border); }
+        .btn-close-modal { position: absolute; right: 25px; top: 25px; background: var(--danger); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+
+        .acc-item { margin-bottom: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+        .acc-header { background: rgba(255,255,255,0.03); padding: 14px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: 'Oswald', sans-serif; font-size: 14px; color: var(--gold); }
+        .acc-content { display: none; background: rgba(0,0,0,0.1); padding: 5px 0; }
+        .acc-item.active .acc-content { display: block; }
+
+        .db-item { display: flex; justify-content: space-between; padding: 12px 25px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; transition: 0.1s; }
+        .db-item:hover { background: rgba(255, 255, 255, 0.03); }
+        .db-item.selected { border-left: 6px solid var(--gold); background: rgba(234, 179, 8, 0.15); }
+
+        #toast { position: fixed; bottom: 30px; right: 30px; z-index: 9999; background: var(--success); color: white; padding: 14px 28px; border-radius: 12px; display: none; font-weight: 700; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+<body>
+
+<div id="toast">✅ SALIN BERHASIL</div>
+
+<div class="container">
+    <div class="summary-bar">
+        <div class="stat-item"><small>Denda Tertinggi</small><div id="res-fine" style="color:var(--danger)">$0</div></div>
+        <div class="stat-item"><small>Masa Penjara</small><div id="res-jail" style="color:var(--blue)">0 Bulan</div></div>
+        <div class="stat-item"><small>Jumlah Pasal</small><div id="res-count">0</div></div>
+    </div>
+
+    <div class="left-col">
+        <button class="btn-main" onclick="toggleModal(true)">📖 BUKA BUKU UNDANG-UNDANG</button>
+        
+        <div class="card">
+            <div class="input-group"><label>Nama Petugas</label><input type="text" id="off-name" oninput="calc()" placeholder="PANGKAT - NAMA"></div>
+            <div class="input-group"><label>Nama Tersangka</label><input type="text" id="sus-name" oninput="calc()" placeholder="NAMA LENGKAP"></div>
+            <div style="display:flex; align-items:center; gap:12px; margin-top:15px; padding:12px; background:rgba(244,63,94,0.08); border-radius:10px; border:1px solid rgba(244,63,94,0.2);">
+                <input type="checkbox" id="dpo-check" onchange="calc()" style="width:18px; height:18px; cursor:pointer;">
+                <label for="dpo-check" style="color:var(--danger); font-size:12px; font-weight:800; cursor:pointer;">STATUS BURONAN / DPO (PENJARA x2)</label>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="output-label">DAFTAR PASAL AKTIF</div>
+            <div id="pasal-pills" class="pasal-detail-container">
+                <span style="color:#64748b; font-size:12px;">Belum ada pasal terpilih...</span>
+            </div>
+            <div class="output-label">ALASAN PENJARA (MDT) <button class="btn-copy" onclick="copyPure('out-alasan')">SALIN TEKS</button></div>
+            <div id="out-alasan" class="text-display" style="color:var(--blue); font-weight:700;">Menunggu input...</div>
+        </div>
+    </div>
+
+    <div class="right-col">
+        <div class="tab-menu">
+            <button class="tab-btn active" onclick="openTab(event, 'tab-krim')">Kriminal</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-tilang')">Lalin</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-riwayat')">Riwayat</button>
+        </div>
+
+        <div id="tab-krim" class="tab-content active">
+            <div class="card">
+                <div class="output-label">CATATAN KRIMINAL <button class="btn-copy" onclick="copy('out-crim')">SALIN DISCORD</button></div>
+                <div id="out-crim" class="text-display">...</div>
+            </div>
+            <div class="card">
+                <div class="output-label">DEPO BARANG BUKTI <button class="btn-copy" onclick="copy('out-depo')">SALIN DISCORD</button></div>
+                <textarea id="out-depo" class="text-display" placeholder="Tulis barang bukti di sini..."></textarea>
+            </div>
+        </div>
+
+        <div id="tab-tilang" class="tab-content">
+            <div class="card">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+                    <div class="input-group" style="margin-bottom:0;"><label>Lokasi</label><input type="text" id="t-wilayah" oninput="calc()" placeholder="ROXWOOD"></div>
+                    <div class="input-group" style="margin-bottom:0;"><label>Jam</label><input type="text" id="t-jam" oninput="calc()" placeholder="15:30"></div>
+                </div>
+                <div class="output-label">BUKTI TILANG <button class="btn-copy" onclick="copy('out-tilang')">SALIN DISCORD</button></div>
+                <div id="out-tilang" class="text-display">...</div>
+            </div>
+        </div>
+
+        <div id="tab-riwayat" class="tab-content">
+            <div class="card">
+                <div class="output-label">LOG AKTIVITAS TERBARU</div>
+                <div id="history-list" style="max-height: 380px; overflow-y: auto; font-size: 11px; color:#94a3b8;">Belum ada log aktivitas.</div>
+            </div>
+        </div>
+
+        <button class="btn-main" style="background:transparent; border:1px solid #334155; color:#64748b; box-shadow: none;" onclick="location.reload()">RESET TOTAL SISTEM</button>
+    </div>
+</div>
+
+<div id="dbModal" class="modal">
+    <div class="modal-content">
+        <button class="btn-close-modal" onclick="toggleModal(false)">✕</button>
+        <h3 style="color:var(--gold); margin:0 0 20px 0; font-family:'Oswald'; letter-spacing:2px; font-weight:600;">DATABASE UNDANG-UNDANG</h3>
+        <input type="text" id="search" oninput="renderDB()" placeholder="Cari Pasal atau Nama Pelanggaran..." style="margin-bottom: 25px;">
+        <div id="db-accordion"></div>
+        <button class="btn-main" style="margin-top:25px; background:var(--blue);" onclick="toggleModal(false)">KONFIRMASI PILIHAN</button>
+    </div>
+</div>
+
+<script>
+    const database = [
+        { cat: "Pelanggaran Ringan", items: [
+            { id: "1.1", n: "Tidak Membawa Kartu Identitas", f: 15000, j: 5 },
+            { id: "1.2", n: "Penganiayaan / Melukai Warga", f: 5000, j: 5 },
+            { id: "1.3", n: "Penghinaan Terhadap Warga", f: 10000, j: 5 },
+            { id: "1.4", n: "Mengganggu Ketertiban Umum / Provokator", f: 5000, j: 5 },
+            { id: "1.5", n: "Membawa Minuman Beralkohol", f: 2500, j: 5 },
+            { id: "1.6", n: "Telanjang / Memakai Topeng Di Area Publik", f: 10000, j: 5 },
+            { id: "1.7", n: "Penipuan / Memberikan Informasi Palsu", f: 20000, j: 5 },
+            { id: "1.8", n: "Mabuk Di Area Publik / Mabuk Saat Mengemudi", f: 25000, j: 5 },
+            { id: "1.9", n: "Pencemaran Nama Baik / Perbuatan Tidak Menyenangkan", f: 10000, j: 5 },
+            { id: "1.10", n: "Mencuri / Merusak Kendaraan", f: 20000, j: 5 },
+            { id: "1.11", n: "Perjudian / Taruhan", f: 15000, j: 5 },
+            { id: "1.12", n: "Pembobolan / Pencurian Rumah", f: 50000, j: 10 }
+        ]},
+        { cat: "Pelanggaran Sedang", items: [
+            { id: "2.1", n: "Upaya Korupsi / Melawan Petugas / Menghilangkan Barang Bukti", f: 25000, j: 10 },
+            { id: "2.2", n: "Penyalahgunaan Atribut Kepolisian", f: 50000, j: 20 },
+            { id: "2.3", n: "Berada Di Zona Merah / Zona Terlarang", f: 10000, j: 5 },
+            { id: "2.4", n: "Kepemilikan Barang Ilegal Ringan <50", f: 10000, j: 5 },
+            { id: "2.5", n: "Kepemilikan Barang Ilegal Ringan 50 - 168", f: 25000, j: 5 },
+            { id: "2.6", n: "Kepemilikan Barang Ilegal Ringan >168", f: 50000, j: 10 },
+            { id: "2.7", n: "Kepemilikan Barang Ilegal Berat <14", f: 50000, j: 5 },
+            { id: "2.8", n: "Kepemilikan Barang Ilegal Berat 14 - 70", f: 75000, j: 8 },
+            { id: "2.9", n: "Kepemilikan Barang Ilegal Berat >70", f: 100000, j: 10 },
+            { id: "2.10", n: "Kepemilikan Uang Kotor <500.000", f: 25000, j: 5 },
+            { id: "2.11", n: "Kepemilikan Uang Kotor 500.000 - 1.000.000", f: 50000, j: 8 },
+            { id: "2.12", n: "Kepemilikan Uang Kotor >1.000.000", f: 100000, j: 10 },
+            { id: "2.13", n: "Penyalahgunaan Barang Ilegal (Pemakai / Pecandu)", f: 25000, j: 15 },
+            { id: "2.14", n: "Tidak Memiliki Lisensi Senjata", f: 25000, j: 5 }
+        ]},
+        { cat: "Pelanggaran Berat", items: [
+            { id: "3.1", n: "Upaya Pembunuhan Terhadap Warga", f: 15000, j: 5 },
+            { id: "3.2", n: "Jual Beli Barang / Senjata Ilegal (Pengedar)", f: 50000, j: 30 },
+            { id: "3.3", n: "Pembunuhan Terhadap Warga", f: 100000, j: 25 },
+            { id: "3.4", n: "Penodongan / Pembegalan Terhadap Warga", f: 5000, j: 10 },
+            { id: "3.5", n: "Penodongan / Pembegalan Terhadap Petugas", f: 10000, j: 10 },
+            { id: "3.6", n: "Kepemilikan Senjata Ilegal", f: 50000, j: 5 },
+            { id: "3.7", n: "Penyanderaan / Penculikan Warga", f: 100000, j: 15 },
+            { id: "3.8", n: "Kejahatan Tidak Disengaja", f: 25000, j: 5 },
+            { id: "3.9", n: "Penembakan Terhadap Warga", f: 50000, j: 10 },
+            { id: "3.10", n: "Penembakan Terhadap Petugas", f: 100000, j: 10 },
+            { id: "3.11", n: "Perampokan di Warung", f: 75000, j: 10 },
+            { id: "3.12", n: "Perampokan di Bank / Jewelry", f: 100000, j: 15 },
+            { id: "3.13", n: "Pembocoran Informasi / Rahasia Negara", f: 150000, j: 30 },
+            { id: "3.14", n: "Kepemilikan Senjata Negara", f: 500000, j: 15 },
+            { id: "3.15", n: "Penyalahgunaan Teknologi", f: 50000, j: 20 }
+        ]},
+        { cat: "Undang Undang Lalu Lintas", items: [
+            { id: "4.1", n: "Tidak Melengkapi Atribut Berkendara", f: 10000, j: 0 },
+            { id: "4.2", n: "Berkendara Tidak Sesuai Medan", f: 25000, j: 0 },
+            { id: "4.3", n: "Memodifikasi Kendaraan Tidak Sesuai", f: 50000, j: 0 },
+            { id: "4.4", n: "Parkir Ilegal / Trotoar", f: 5000, j: 0 },
+            { id: "4.5", n: "Ugal Ugalan Saat Berkendara", f: 10000, j: 0 },
+            { id: "4.6", n: "Menghambat Arus Lalu Lintas", f: 10000, j: 0 },
+            { id: "4.7", n: "Tidak Mematuhi Rambu Lalu Lintas", f: 10000, j: 0 },
+            { id: "4.8", n: "Mengemudi Tanpa SIM", f: 10000, j: 0, s: true },
+            { id: "4.9", n: "Tidak Memiliki STNK / BPKB", f: 10000, j: 0, s: true },
+            { id: "1.8L", n: "Mabuk Saat Mengemudi", f: 15000, j: 5 },
+            { id: "4.10", n: "Melebihi Kecepatan Di Area Perumahan (80KMH)", f: 5000, j: 0 },
+            { id: "4.11", n: "Melebihi Kecepatan Di Area Perkotaan (150KMH)", f: 10000, j: 0 },
+            { id: "4.12", n: "Melebihi Kecepatan Di Area Tol (200KMH)", f: 15000, j: 0 }
+        ]}
+    ];
+
+    let selected = [];
+
+    function toggleModal(s) { document.getElementById('dbModal').style.display = s ? 'block' : 'none'; if(s) renderDB(); }
+
+    function renderDB() {
+        const accordion = document.getElementById('db-accordion');
+        const term = document.getElementById('search').value.toLowerCase();
+        accordion.innerHTML = "";
+        database.forEach((category) => {
+            const item = document.createElement('div');
+            item.className = 'acc-item';
+            if (term !== "") item.classList.add('active');
+            const header = document.createElement('div');
+            header.className = 'acc-header';
+            header.innerHTML = `<span>${category.cat.toUpperCase()}</span> <span>▼</span>`;
+            header.onclick = () => item.classList.toggle('active');
+            const content = document.createElement('div');
+            content.className = 'acc-content';
+            category.items.forEach(p => {
+                if (p.n.toLowerCase().includes(term) || p.id.includes(term)) {
+                    const isSelected = selected.some(s => s.id === p.id);
+                    const pDiv = document.createElement('div');
+                    pDiv.className = `db-item ${isSelected ? 'selected' : ''}`;
+                    pDiv.id = `db-item-${p.id}`;
+                    pDiv.onclick = (e) => { e.stopPropagation(); toggleP(p.id); };
+                    let extra = p.s ? " | SITA" : "";
+                    pDiv.innerHTML = `<span><b>Pasal ${p.id}:</b> ${p.n}</span> <span>$${p.f.toLocaleString()} | ${p.j > 0 ? p.j+' Bln' : '-'} ${extra}</span>`;
+                    content.appendChild(pDiv);
+                }
+            });
+            item.appendChild(header); item.appendChild(content); accordion.appendChild(item);
+        });
+    }
+
+    function toggleP(id) {
+        let p; database.forEach(c => { let found = c.items.find(x => x.id === id); if(found) p = found; });
+        const idx = selected.findIndex(s => s.id === id);
+        if(idx > -1) selected.splice(idx, 1); else selected.push(p);
+        const dbItem = document.getElementById(`db-item-${id}`);
+        if(dbItem) dbItem.classList.toggle('selected');
+        calc();
+    }
+
+    function calc() {
+        let maxF = 0, totJ = 0;
+        const dpo = document.getElementById('dpo-check').checked;
+        const sus = document.getElementById('sus-name').value.toUpperCase() || "...";
+        const off = document.getElementById('off-name').value.toUpperCase() || "...";
+        const tWil = document.getElementById('t-wilayah').value.toUpperCase() || "ROXWOOD";
+        const tJam = document.getElementById('t-jam').value || "15:30";
+
+        const pillBox = document.getElementById('pasal-pills');
+        pillBox.innerHTML = "";
+        selected.forEach(p => { 
+            if(p.f > maxF) maxF = p.f; totJ += p.j; 
+            const pill = document.createElement('div');
+            pill.className = 'pasal-pill';
+            pill.innerHTML = `PASAL ${p.id} <button class="remove-btn" onclick="toggleP('${p.id}')">✕</button>`;
+            pillBox.appendChild(pill);
+        });
+        if(selected.length === 0) pillBox.innerHTML = '<span style="color:#64748b; font-size:12px;">Belum ada pasal terpilih...</span>';
+
+        if(dpo) totJ *= 2; if(totJ > 60) totJ = 60;
+
+        document.getElementById('res-fine').innerText = `$${maxF.toLocaleString()}`;
+        document.getElementById('res-jail').innerText = `${totJ} Bln`;
+        document.getElementById('res-count').innerText = selected.length;
+
+        document.getElementById('out-alasan').innerText = selected.length > 0 ? `${selected.map(p => p.n.toUpperCase()).join(', ')} (SHERIFF)` : "Menunggu input...";
+        document.getElementById('out-crim').innerText = `NAMA    : ${sus}\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nDENDA   : ${maxF.toLocaleString()}\nTANGGAL : 22/02/2026\nPETUGAS : ${off}`;
+        document.getElementById('out-tilang').innerText = `NAMA    : ${sus}\nWILAYAH : ${tWil}\nJAM     : ${tJam}\nTANGGAL : 22/02/2026\nKASUS   : ${selected.map(p=>p.n).join(' / ') || "..."}\nPETUGAS : ${off}`;
+        
+        const depoBox = document.getElementById('out-depo');
+        const reasonLine = `REASON: SITAAN A/N ${sus}`;
+        const lines = depoBox.value.split('\n');
+        if (lines[0].startsWith("REASON:")) { lines[0] = reasonLine; depoBox.value = lines.join('\n'); } 
+        else { depoBox.value = reasonLine + "\n" + depoBox.value; }
+    }
+
+    function copy(id) {
+        const val = document.getElementById(id).tagName === "TEXTAREA" ? document.getElementById(id).value : document.getElementById(id).innerText;
+        navigator.clipboard.writeText("```\n" + val + "\n```");
+        showToast(); addLog(id);
+    }
+
+    function copyPure(id) {
+        navigator.clipboard.writeText(document.getElementById(id).innerText);
+        showToast(); addLog(id);
+    }
+
+    function showToast() {
+        const t = document.getElementById('toast'); t.style.display = "block";
+        setTimeout(() => t.style.display = "none", 2000);
+    }
+
+    function addLog(id) {
+        const list = document.getElementById('history-list');
+        if(list.innerText.includes("Belum ada log")) list.innerHTML = "";
+        const entry = document.createElement('div');
+        entry.style.padding = "8px"; entry.style.borderBottom = "1px solid var(--border)";
+        entry.innerHTML = `<span style="color:var(--blue)">[${new Date().toLocaleTimeString()}]</span> <b>${id.split('-')[1].toUpperCase()}</b> - ${document.getElementById('sus-name').value || "WARGA"}`;
+        list.prepend(entry);
+    }
+
+    function openTab(e, n) {
+        let tc = document.getElementsByClassName("tab-content"), tb = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < tc.length; i++) tc[i].classList.remove("active");
+        for (let i = 0; i < tb.length; i++) tb[i].classList.remove("active");
+        document.getElementById(n).classList.add("active"); e.currentTarget.classList.add("active");
+    }
+
+    calc();
+</script>
+</body>
+</html>
